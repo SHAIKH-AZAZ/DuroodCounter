@@ -8,6 +8,7 @@ import {
   Clock3,
   Globe2,
   Search,
+  ShieldCheck,
   Sparkles,
   Trophy,
   UsersRound,
@@ -78,6 +79,8 @@ function apiDuroodTitle(item: JsonObject, locale: Locale) {
   return text(item.name, "Durood");
 }
 
+type LibraryFilter = "all" | "short" | "prayer" | "audio";
+
 export function LibraryView({
   locale,
   dict,
@@ -86,6 +89,7 @@ export function LibraryView({
   dict: Dictionary;
 }) {
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<LibraryFilter>("all");
   const { data, isPending } = useQuery({
     queryKey: ["duroods", locale],
     queryFn: () => fetchJson(`/api/v1/duroods?locale=${locale}`),
@@ -100,6 +104,7 @@ export function LibraryView({
       summary: text(item.summary, text(item.description)),
       minutes: Number(item.minutes) || 2,
       preview: false,
+      audio: Boolean(text(item.audioUrl)),
     }));
     const previewCards = duroods.map((item) => ({
       id: item.id,
@@ -108,17 +113,36 @@ export function LibraryView({
       summary: item.summary[locale],
       minutes: item.minutes,
       preview: true,
+      audio: Boolean(item.audioUrl),
     }));
     const source = apiCards.length ? apiCards : previewCards;
     const normalized = query.trim().toLocaleLowerCase(locale);
-    return normalized
+    const searched = normalized
       ? source.filter(
           (item) =>
             item.title.toLocaleLowerCase(locale).includes(normalized) ||
             item.summary.toLocaleLowerCase(locale).includes(normalized),
         )
       : source;
-  }, [locale, published, query]);
+
+    if (filter === "short") return searched.filter((item) => item.minutes <= 2);
+    if (filter === "audio") return searched.filter((item) => item.audio);
+    if (filter === "prayer") {
+      return searched.filter((item) =>
+        `${item.title} ${item.summary}`
+          .toLocaleLowerCase(locale)
+          .includes("prayer"),
+      );
+    }
+    return searched;
+  }, [filter, locale, published, query]);
+
+  const filters: Array<[LibraryFilter, string]> = [
+    ["all", dict.filterAll],
+    ["short", dict.filterShort],
+    ["prayer", dict.filterInPrayer],
+    ["audio", dict.filterWithAudio],
+  ];
 
   return (
     <div className="library-view">
@@ -132,6 +156,19 @@ export function LibraryView({
           value={query}
         />
       </label>
+
+      <div className="library-chips" role="group" aria-label={dict.libraryTitle}>
+        {filters.map(([value, label]) => (
+          <button
+            aria-pressed={filter === value}
+            key={value}
+            onClick={() => setFilter(value)}
+            type="button"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {!isPending && published.length === 0 && (
         <div className="preview-notice">
@@ -259,6 +296,10 @@ export function LeaderboardView({
               })}
             </tbody>
           </table>
+          <p className="ranking-note">
+            <ShieldCheck aria-hidden="true" size={16} />
+            <span>{dict.rankingsNote}</span>
+          </p>
         </div>
       ) : (
         <div className="empty-state ranking-empty">
@@ -284,6 +325,24 @@ export function StatisticsView({
   });
   const stats = isObject(data) ? data : {};
   const global = isObject(stats.global) ? stats.global : stats;
+
+  // Optional 14-day strip: rendered only when the API supplies a daily series.
+  const daily = (() => {
+    const source = stats.daily ?? stats.last14Days ?? global.daily;
+    if (!Array.isArray(source)) return [];
+    const points = source
+      .slice(-14)
+      .map((entry) => {
+        const raw = isObject(entry)
+          ? (entry.count ?? entry.total ?? entry.value)
+          : entry;
+        const numeric = Number(raw);
+        return Number.isFinite(numeric) ? numeric : 0;
+      });
+    const peak = Math.max(...points, 1);
+    return points.map((value) => Math.max(2, Math.round((value / peak) * 100)));
+  })();
+
   const values = [
     {
       label: dict.globalToday,
@@ -320,6 +379,19 @@ export function StatisticsView({
           </article>
         ))}
       </div>
+      {daily.length > 0 && (
+        <section className="stat-bars surface">
+          <header>
+            <span>{dict.lastFourteenDays}</span>
+            <span>{dict.dayBoundaries}</span>
+          </header>
+          <div className="bars" aria-hidden="true">
+            {daily.map((height, index) => (
+              <span key={index} style={{ height: `${height}%` }} />
+            ))}
+          </div>
+        </section>
+      )}
       {!isPending && !Object.keys(stats).length && (
         <div className="empty-state">
           <BarChart3 aria-hidden="true" size={27} />

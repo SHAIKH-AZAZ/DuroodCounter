@@ -65,6 +65,7 @@ export default async function HomePage({
                 {dict.exploreDurood}
               </Link>
             </div>
+            <LivePulse dict={dict} locale={locale} />
           </div>
           <div className="hero-signature">
             <MisbahaHalo>
@@ -80,9 +81,6 @@ export default async function HomePage({
               </Link>
             </MisbahaHalo>
           </div>
-        </div>
-        <div className="shell">
-          <LivePulse dict={dict} locale={locale} />
         </div>
       </section>
 

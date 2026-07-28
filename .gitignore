@@ -24,3 +24,6 @@
 # OS/editor
 .DS_Store
 *.swp
+
+# scratch build dir (safe to delete)
+.next-verify/

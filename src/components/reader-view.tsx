@@ -177,7 +177,8 @@ export function ReaderView({
       </section>
 
       <section className="section-tight">
-        <article className="shell reader-sheet">
+        <div className="shell reader-stage">
+        <article className="reader-sheet">
           <div className="reader-meta utility">
             <span>
               <Clock3 aria-hidden="true" size={15} />
@@ -224,29 +225,26 @@ export function ReaderView({
             </span>
           </section>
         </article>
-      </section>
 
-      <section className="section-tight counter-section">
-        <div className="shell">
           {countingAvailable ? (
             <ReaderCounter dict={dict} duroodId={content.id} locale={locale} />
           ) : (
             <div className="counter-unavailable">
-              <div>
+              <div className="counter-copy">
                 <p className="eyebrow">{dict.counterHint}</p>
                 <h2>{dict.counterLabel}</h2>
-                <p>
-                  Counting opens after this text is human-reviewed and published
-                  with a valid content record.
-                </p>
               </div>
-              <MisbahaHalo compact>
+              <MisbahaHalo compact progress={0}>
                 <button className="count-button" disabled type="button">
-                  <span aria-hidden="true">+1</span>
+                  <span aria-hidden="true">0</span>
                   <strong>{dict.tapToCount}</strong>
                   <small>{dict.contentReview}</small>
                 </button>
               </MisbahaHalo>
+              <p>
+                Counting opens after this text is human-reviewed and published
+                with a valid content record.
+              </p>
             </div>
           )}
         </div>

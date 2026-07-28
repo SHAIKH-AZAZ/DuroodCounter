@@ -1,0 +1,3326 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Durood — Daylight redesign preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+
+/* ============================================================
+   Global Durood — "Daylight" design system
+   Ported from: Global Durood - Redesign.dc.html (frames 1a / 2a)
+   Night variant (frame 1b) lives under [data-surface="night"].
+   ============================================================ */
+
+:root {
+  /* palette */
+  --ink: #22312f;
+  --ink-deep: #0f2f2d;
+  --night: #0a2423;
+  --night-2: #123936;
+  --night-3: #08201f;
+  --jade: #347a63;
+  --jade-bright: #75c69e;
+  --saffron: #d4a84f;
+  --saffron-soft: #f0dfb8;
+  --saffron-bright: #e0b75f;
+  --moon: #f3eee3;
+  --paper: #fffcf5;
+  --muted: #69736f;
+  --muted-faint: #8a8578;
+  --muted-fainter: #9a958a;
+  --danger: #9d4654;
+
+  /* on-night text */
+  --night-ink: #fffaf0;
+  --night-muted: #cbd8d2;
+  --night-faint: #8fa39a;
+
+  /* hairlines + elevation */
+  --line: rgba(15, 47, 45, 0.09);
+  --line-strong: rgba(15, 47, 45, 0.16);
+  --card: 0 4px 24px rgba(15, 47, 45, 0.06);
+  --card-hover: 0 12px 40px rgba(15, 47, 45, 0.1);
+  --shadow: 0 24px 70px rgba(15, 47, 45, 0.12);
+
+  /* radii */
+  --radius-sm: 0.75rem;
+  --radius: 1rem;
+  --radius-lg: 1.5rem;
+  --pill: 999px;
+
+  /* type */
+  --sans: Manrope, "Avenir Next", Avenir, ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --disp: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif,
+    serif;
+  --ar: "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
+  --ur: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* rhythm */
+  --shell: min(1120px, calc(100% - 2rem));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--moon);
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--moon);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--jade);
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+summary,
+select {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+}
+
+::selection {
+  background: var(--saffron-soft);
+  color: var(--ink-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--disp);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink-deep);
+}
+
+/* Arabic / Urdu script handling ------------------------------------------- */
+
+[lang="ar"],
+.arabic-text {
+  font-family: var(--ar);
+}
+
+[lang="ur"] {
+  font-family: var(--ur);
+}
+
+[dir="rtl"] .utility,
+[dir="rtl"] .stat-value,
+[dir="rtl"] .count-number,
+[dir="rtl"] .rank-number,
+[dir="rtl"] .goal-value span {
+  font-family: var(--mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ============================================================
+   Layout primitives
+   ============================================================ */
+
+.site-frame {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: var(--moon);
+}
+
+.site-frame > main {
+  flex: 1;
+}
+
+.shell {
+  width: var(--shell);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: 5rem;
+}
+
+.section-tight {
+  padding-block: 3.5rem 5rem;
+}
+
+.surface {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--card);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 60;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  padding-inline: 1.1rem;
+  border-radius: var(--pill);
+  background: var(--ink-deep);
+  color: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: top 0.18s ease;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+  color: var(--paper);
+}
+
+/* ============================================================
+   Type helpers
+   ============================================================ */
+
+.eyebrow {
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--jade);
+}
+
+.utility {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.display-title {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.page-title {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.lede {
+  margin: 1.4rem 0 0;
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ============================================================
+   Buttons + links
+   ============================================================ */
+
+.button {
+  display: inline-flex;
+  height: 3.1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding-inline: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--pill);
+  background: transparent;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.button-primary {
+  background: var(--jade);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(52, 122, 99, 0.3);
+}
+
+.button-primary:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(52, 122, 99, 0.36);
+}
+
+.button-jade {
+  background: var(--ink-deep);
+  color: var(--paper);
+}
+
+.button-jade:hover {
+  background: var(--jade);
+  color: #fff;
+}
+
+.button-quiet {
+  border-color: var(--line-strong);
+  color: var(--ink-deep);
+}
+
+.button-quiet:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.button-danger {
+  border-color: rgba(157, 70, 84, 0.4);
+  color: var(--danger);
+}
+
+.button-danger:hover {
+  background: rgba(157, 70, 84, 0.08);
+  color: var(--danger);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+  box-shadow: none;
+}
+
+.text-link {
+  display: inline-flex;
+  height: 3.1rem;
+  align-items: center;
+  padding-inline: 1.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.text-link:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.back-link {
+  display: inline-flex;
+  height: 2.4rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.back-link:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  color: var(--jade);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.card-link:hover {
+  gap: 0.7rem;
+}
+
+/* ============================================================
+   Header — glass pill
+   ============================================================ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-block: 1rem;
+  background: linear-gradient(180deg, var(--moon) 55%, rgba(243, 238, 227, 0));
+}
+
+.header-inner {
+  display: flex;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 0.5rem 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: rgba(255, 252, 245, 0.85);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--card);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+
+.brand:hover {
+  color: inherit;
+}
+
+.brand strong {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink-deep);
+}
+
+.brand small {
+  display: none;
+  font-family: var(--ar);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.brand-mark {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(212, 168, 79, 0.55);
+  border-radius: 50%;
+  background: var(--night-2);
+}
+
+.brand-mark span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50% 50% 50% 18%;
+  background: var(--jade-bright);
+  transform: rotate(-45deg);
+}
+
+.desktop-nav nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.desktop-nav nav a {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  padding-inline: 0.85rem;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.desktop-nav nav a:hover {
+  background: rgba(15, 47, 45, 0.05);
+  color: var(--ink-deep);
+}
+
+.desktop-nav nav a[aria-current="page"] {
+  background: rgba(52, 122, 99, 0.1);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header-actions .button {
+  height: 2.5rem;
+  padding-inline: 1.1rem;
+  font-size: 0.82rem;
+}
+
+/* language switcher ------------------------------------------------------- */
+
+.language-switcher {
+  position: relative;
+}
+
+.language-switcher > summary {
+  display: inline-flex;
+  height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  list-style: none;
+  transition: border-color 0.18s ease;
+}
+
+.language-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-switcher > summary:hover {
+  border-color: var(--jade);
+}
+
+.language-menu {
+  position: absolute;
+  z-index: 50;
+  inset-inline-end: 0;
+  top: calc(100% + 0.55rem);
+  display: grid;
+  min-width: 11rem;
+  gap: 0.15rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.language-menu a {
+  display: flex;
+  height: 2.4rem;
+  align-items: center;
+  padding-inline: 0.75rem;
+  border-radius: var(--pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.language-menu a:hover {
+  background: rgba(15, 47, 45, 0.04);
+  color: var(--ink-deep);
+}
+
+.language-menu a[aria-current="page"] {
+  background: rgba(52, 122, 99, 0.1);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+
+/* mobile menu ------------------------------------------------------------- */
+
+.mobile-menu {
+  position: relative;
+  display: none;
+}
+
+.mobile-menu > summary {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-deep);
+  list-style: none;
+}
+
+.mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-menu-panel {
+  position: absolute;
+  z-index: 50;
+  inset-inline-end: 0;
+  top: calc(100% + 0.55rem);
+  display: grid;
+  min-width: 14rem;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.mobile-menu-panel nav {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.mobile-menu-panel nav a {
+  display: flex;
+  height: 2.5rem;
+  align-items: center;
+  padding-inline: 0.8rem;
+  border-radius: var(--pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mobile-menu-panel nav a[aria-current="page"] {
+  background: rgba(52, 122, 99, 0.1);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+
+/* surface toggle (Daylight <-> Night) ------------------------------------- */
+
+.surface-toggle {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-deep);
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.surface-toggle:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+.site-footer {
+  padding-block: 3rem 3.5rem;
+  border-top: 1px solid var(--line);
+  background: var(--moon);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+}
+
+.footer-grid > div p {
+  margin: 1rem 0 0;
+  max-width: 26rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.footer-grid nav {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.footer-note {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  line-height: 1.9;
+  color: var(--muted-fainter);
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   Home — hero
+   ============================================================ */
+
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 0 3rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 5rem;
+}
+
+.hero-copy .lede {
+  font-size: 1.08rem;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 2.4rem;
+  flex-wrap: wrap;
+}
+
+.hero-signature {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 26rem;
+}
+
+/* quiet ring / misbaha ---------------------------------------------------- */
+
+.misbaha {
+  --bead-radius: 9.75rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24rem;
+  height: 24rem;
+  max-width: 100%;
+  border-radius: 50%;
+}
+
+.misbaha::before {
+  content: "";
+  position: absolute;
+  width: 96%;
+  height: 96%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(117, 198, 158, 0.18),
+    transparent 62%
+  );
+  animation: gd-halo 7s ease-in-out infinite;
+}
+
+.misbaha::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 168, 79, 0.35);
+}
+
+.bead-ring {
+  position: absolute;
+  width: 81%;
+  height: 81%;
+  border-radius: 50%;
+  border: 1px dashed rgba(52, 122, 99, 0.22);
+  animation: gd-spin 160s linear infinite;
+}
+
+.bead-ring span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.2rem;
+  height: 0.2rem;
+  margin: -0.1rem 0 0 -0.1rem;
+  border-radius: 50%;
+  background: rgba(52, 122, 99, 0.28);
+  transform: rotate(calc(var(--bead-index) * 10.909deg))
+    translateY(calc(-1 * var(--bead-radius, 9.75rem)));
+}
+
+.misbaha-center {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 69%;
+  height: 69%;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.misbaha-compact {
+  --bead-radius: 6.9rem;
+  width: 17rem;
+  height: 17rem;
+}
+
+.misbaha-compact .misbaha-center {
+  width: 89%;
+  height: 89%;
+}
+
+/* progress ring driven by --ring-progress (0% – 100%) */
+.misbaha[data-ring] {
+  background: conic-gradient(
+    var(--saffron) var(--ring-progress, 0%),
+    rgba(15, 47, 45, 0.08) 0
+  );
+}
+
+.misbaha[data-ring]::after {
+  border-color: transparent;
+}
+
+.halo-action {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem;
+}
+
+.halo-action strong {
+  font-family: var(--disp);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--ink-deep);
+}
+
+.halo-action small {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.halo-arabic {
+  font-family: var(--ar);
+  font-size: 3.4rem;
+  line-height: 1;
+  color: var(--saffron);
+}
+
+/* ============================================================
+   Live pulse — one ambient line
+   ============================================================ */
+
+.live-pulse {
+  margin-top: 2.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.live-pulse-heading {
+  display: none;
+}
+
+.live-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--muted-faint);
+}
+
+.live-metrics::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--jade-bright);
+  animation: gd-live 2.4s ease-out infinite;
+}
+
+.live-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.live-metric + .live-metric::before {
+  content: "·";
+  margin-inline-end: 0.35rem;
+  color: var(--line-strong);
+}
+
+.live-metric svg {
+  display: none;
+}
+
+.live-metric > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.live-metric strong {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-metric small {
+  font-size: inherit;
+  color: inherit;
+}
+
+.live-dot {
+  display: none;
+}
+
+/* ============================================================
+   Practice — three statements
+   ============================================================ */
+
+.practice-section {
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+}
+
+.quiet-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.quiet-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.quiet-intro .eyebrow,
+.quiet-intro .page-title {
+  flex-basis: 100%;
+}
+
+.quiet-intro .page-title {
+  max-width: 20ch;
+  font-size: clamp(2rem, 3.4vw, 2.7rem);
+  letter-spacing: -0.04em;
+}
+
+.quiet-intro .lede {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 0.95rem;
+}
+
+.practice-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-steps li {
+  display: grid;
+  align-content: start;
+  padding: 1.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--card);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.practice-steps li:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-hover);
+}
+
+.step-index {
+  margin-bottom: 1.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--saffron);
+}
+
+.practice-steps h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.practice-steps p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ============================================================
+   Shared goal
+   ============================================================ */
+
+.goal-section {
+  padding-block: 5rem;
+}
+
+.goal-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4rem;
+  padding: 2.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--card);
+}
+
+.goal-panel h2 {
+  margin: 0;
+  max-width: 16ch;
+  font-size: 2.3rem;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.goal-panel > div > p:last-child {
+  margin: 1rem 0 0;
+  max-width: 30rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.goal-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.goal-value span {
+  font-family: var(--disp);
+  font-size: 3.6rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-value small {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-fainter);
+}
+
+.meter-track {
+  overflow: hidden;
+  height: 0.4rem;
+  margin-top: 1.1rem;
+  border-radius: var(--pill);
+  background: rgba(15, 47, 45, 0.08);
+}
+
+.meter-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--jade), var(--saffron));
+  transition: width 0.6s ease;
+}
+
+.goal-meter > p {
+  margin: 0.7rem 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* ============================================================
+   Languages band
+   ============================================================ */
+
+.language-area {
+  padding-block: 0 5rem;
+}
+
+.language-section {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.language-symbol {
+  color: var(--jade);
+}
+
+.language-section > div:nth-child(2) .page-title {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  max-width: 34rem;
+}
+
+.language-section > div:nth-child(2) .eyebrow {
+  margin-bottom: 0.6rem;
+}
+
+.locale-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.locale-cards a {
+  display: inline-flex;
+  height: 2.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.locale-cards a:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.locale-cards a:has(svg[aria-label]) {
+  border-color: var(--jade);
+  background: rgba(52, 122, 99, 0.09);
+  color: var(--ink-deep);
+}
+
+.privacy-note,
+.preview-notice,
+.auth-trust,
+.legal-draft,
+.admin-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  max-width: 46rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.privacy-note svg,
+.preview-notice svg,
+.auth-trust svg,
+.legal-draft svg,
+.admin-reason svg {
+  flex: 0 0 auto;
+  color: var(--jade);
+}
+
+.preview-notice {
+  padding: 0.85rem 1rem;
+  border-inline-start: 2px solid var(--saffron);
+  font-size: 0.82rem;
+}
+
+.preview-notice svg {
+  color: var(--saffron);
+}
+
+/* ============================================================
+   Page hero (inner pages)
+   ============================================================ */
+
+.page-hero {
+  padding: 4rem 0 0;
+}
+
+.page-hero .lede {
+  font-size: 0.98rem;
+}
+
+/* ============================================================
+   Library
+   ============================================================ */
+
+.library-view {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.library-search {
+  display: flex;
+  width: min(22rem, 100%);
+  align-items: center;
+  gap: 0.6rem;
+  height: 3rem;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: #fff;
+  box-shadow: var(--card);
+  justify-self: end;
+}
+
+.library-search svg {
+  flex: 0 0 auto;
+  color: var(--jade);
+}
+
+.library-search input {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.88rem;
+}
+
+.library-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.library-chips button {
+  height: 2.4rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.library-chips button:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.library-chips button[aria-pressed="true"] {
+  border-color: var(--jade);
+  background: rgba(52, 122, 99, 0.09);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.durood-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 20rem;
+  padding: 1.8rem;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.durood-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-hover);
+}
+
+.durood-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.status-preview,
+.status-published {
+  display: inline-flex;
+  height: 1.5rem;
+  align-items: center;
+  padding-inline: 0.55rem;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.status-preview {
+  background: rgba(212, 168, 79, 0.14);
+  color: #8d7238;
+}
+
+.status-published {
+  background: rgba(52, 122, 99, 0.12);
+  color: var(--jade);
+}
+
+.read-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card-glyph {
+  margin-top: 1.8rem;
+  font-family: var(--ar);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--saffron);
+}
+
+.durood-card h2 {
+  margin: 1rem 0 0.45rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+.durood-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* ============================================================
+   Rankings
+   ============================================================ */
+
+.ranking-view {
+  overflow: hidden;
+}
+
+.period-tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.period-tabs button {
+  height: 2.3rem;
+  padding-inline: 0.95rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.period-tabs button:hover {
+  background: rgba(15, 47, 45, 0.04);
+  color: var(--ink-deep);
+}
+
+.period-tabs button[aria-pressed="true"] {
+  background: var(--ink-deep);
+  color: var(--paper);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-scroll th {
+  padding: 0.9rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: start;
+}
+
+.table-scroll th:last-child,
+.table-scroll td:last-child {
+  text-align: end;
+}
+
+.table-scroll td {
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+  vertical-align: middle;
+}
+
+.table-scroll td:nth-child(3) {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+
+.rank-number {
+  font-weight: 700;
+  color: var(--saffron);
+}
+
+.avatar {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-end: 0.7rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(52, 122, 99, 0.12);
+  color: var(--jade);
+  font-size: 0.72rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.ranking-note {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 1rem 1.4rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.ranking-note svg {
+  flex: 0 0 auto;
+  color: var(--jade);
+}
+
+.ranking-empty {
+  padding-block: 3.5rem;
+  border: 0;
+}
+
+/* ============================================================
+   Statistics
+   ============================================================ */
+
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+.stat-card {
+  display: grid;
+  align-content: start;
+  padding: 1.8rem;
+}
+
+.stat-card svg {
+  display: none;
+}
+
+.stat-card span {
+  order: -1;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  margin-top: 1.6rem;
+  font-family: var(--disp);
+  font-size: 2.6rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-bars {
+  margin-top: 1.25rem;
+  padding: 1.8rem;
+}
+
+.stat-bars header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-bars header span:last-child {
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.stat-bars .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  height: 10rem;
+  margin-top: 1.6rem;
+}
+
+.stat-bars .bars span {
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--jade-bright), var(--jade));
+  opacity: 0.85;
+  min-height: 2px;
+}
+
+/* ============================================================
+   Member space
+   ============================================================ */
+
+.member-layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+}
+
+.member-nav {
+  position: sticky;
+  top: 6rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--card);
+}
+
+.member-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.5rem;
+  padding-inline: 0.8rem;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.member-nav a:hover {
+  background: rgba(15, 47, 45, 0.04);
+  color: var(--ink-deep);
+}
+
+.member-nav a[aria-current="page"] {
+  background: rgba(52, 122, 99, 0.1);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.personal-totals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+.personal-totals article {
+  display: grid;
+  align-content: start;
+  padding: 1.5rem;
+}
+
+.personal-totals span {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.personal-totals strong {
+  margin-top: 1.4rem;
+  font-family: var(--disp);
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--jade);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-panel {
+  padding: 1.8rem;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.panel-heading a {
+  color: var(--jade);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.panel-heading svg {
+  color: var(--jade);
+}
+
+.panel-copy {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.member-signin {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 2.4rem;
+}
+
+.member-signin h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.member-signin p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* badges ------------------------------------------------------------------ */
+
+.badge-panel {
+  padding: 1.8rem;
+}
+
+.badge-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.badge-preview > div {
+  display: grid;
+  place-items: center;
+  gap: 0.6rem;
+  padding: 1.6rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--saffron);
+}
+
+.badge-preview span {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* ============================================================
+   Forms
+   ============================================================ */
+
+.settings-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.form-panel {
+  padding: 1.8rem;
+}
+
+.settings-form fieldset,
+.goal-form fieldset {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-form label,
+.goal-form label,
+.centered-form label,
+.auth-card label,
+.field-grid label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  height: 3rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 0.9rem;
+  transition: border-color 0.18s ease;
+}
+
+textarea {
+  height: auto;
+  min-height: 7rem;
+  padding-block: 0.75rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--jade);
+  outline: none;
+}
+
+fieldset[disabled] {
+  opacity: 0.55;
+}
+
+.check-row {
+  display: flex !important;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.check-row input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--jade);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.9rem;
+}
+
+.form-note,
+.leave-hint {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.form-message,
+.form-error,
+.form-success {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+}
+
+.form-error {
+  background: rgba(157, 70, 84, 0.09);
+  color: var(--danger);
+}
+
+.form-success {
+  background: rgba(52, 122, 99, 0.1);
+  color: var(--jade);
+}
+
+.form-message {
+  background: rgba(15, 47, 45, 0.05);
+  color: var(--muted);
+}
+
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1.4rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.form-divider::before,
+.form-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.submit-button {
+  margin-top: 0.3rem;
+}
+
+.centered-form {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.goal-workspace {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* ============================================================
+   Auth
+   ============================================================ */
+
+.auth-page {
+  padding-block: 5rem;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26rem;
+  align-items: center;
+  gap: 5rem;
+}
+
+.auth-intro .page-title {
+  max-width: 14ch;
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+}
+
+.auth-intro .lede {
+  font-size: 1rem;
+}
+
+.auth-trust {
+  margin-top: 2rem;
+  max-width: 30rem;
+}
+
+.auth-card {
+  padding: 1.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--card);
+}
+
+.auth-card form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.google-button {
+  display: flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.google-button:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.forgot-link {
+  justify-self: center;
+  color: var(--jade);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.auth-switch a {
+  color: var(--jade);
+  font-weight: 700;
+}
+
+/* ============================================================
+   Reader + counter
+   ============================================================ */
+
+.reader-head {
+  padding: 3rem 0 0;
+}
+
+.reader-heading-grid {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.5rem;
+  margin-top: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.content-status {
+  display: inline-flex;
+  max-width: 22rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(212, 168, 79, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(212, 168, 79, 0.08);
+  color: #8d7238;
+}
+
+.content-status span {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.content-status small {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.content-status.published {
+  border-color: rgba(52, 122, 99, 0.35);
+  background: rgba(52, 122, 99, 0.07);
+  color: var(--jade);
+}
+
+/* two-column stage: text + counter rail */
+.reader-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.reader-sheet {
+  width: auto;
+  margin: 0;
+  padding: 2.5rem 4rem 4rem;
+  border-inline-end: 1px solid var(--line);
+}
+
+.reader-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.reader-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.arabic-text {
+  max-width: 46rem;
+  margin: 2.5rem auto 0;
+  font-family: var(--ar);
+  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+  line-height: 2.15;
+  color: var(--ink-deep);
+  text-align: center;
+}
+
+.reader-supporting {
+  display: grid;
+  gap: 2rem;
+  max-width: 46rem;
+  margin: 3rem auto 0;
+}
+
+.reader-supporting h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jade);
+}
+
+.reader-supporting p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.transliteration {
+  font-family: var(--disp);
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.audio-panel {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+  margin: 2.5rem auto 0;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--card);
+}
+
+.audio-panel > div {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.audio-panel svg {
+  flex: 0 0 auto;
+  color: var(--jade);
+}
+
+.audio-panel h2 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jade);
+}
+
+.audio-panel p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.audio-panel audio {
+  width: 100%;
+}
+
+.audio-panel audio[data-empty="true"] {
+  opacity: 0.5;
+}
+
+/* counter rail ------------------------------------------------------------ */
+
+.counter-section {
+  padding: 0;
+}
+
+.reader-counter,
+.counter-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  height: 100%;
+  padding: 3rem 2.5rem;
+  background: linear-gradient(
+    180deg,
+    rgba(52, 122, 99, 0.05),
+    rgba(212, 168, 79, 0.05)
+  );
+  text-align: center;
+}
+
+.counter-copy {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.counter-copy .eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+}
+
+.counter-copy h2,
+.counter-unavailable h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.counter-unavailable p {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.count-number {
+  display: none;
+}
+
+.count-button {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  transition: transform 0.12s ease;
+}
+
+.count-button:active {
+  transform: scale(0.985);
+}
+
+.count-button > span[aria-hidden] {
+  font-family: var(--disp);
+  font-size: 5.2rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.count-button strong {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.count-button small {
+  display: none;
+}
+
+.count-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sitting-progress {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--jade);
+}
+
+.sync-status svg {
+  color: inherit;
+}
+
+.counter-tally {
+  display: grid;
+  width: 100%;
+  gap: 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.counter-tally > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.counter-tally strong {
+  font-family: var(--mono);
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.retry-button {
+  height: 2.5rem;
+  padding-inline: 1.1rem;
+  font-size: 0.8rem;
+}
+
+.reader-loading,
+.table-loading,
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    100deg,
+    rgba(15, 47, 45, 0.05) 30%,
+    rgba(15, 47, 45, 0.02) 50%,
+    rgba(15, 47, 45, 0.05) 70%
+  );
+  background-size: 200% 100%;
+  animation: gd-shimmer 1.4s ease-in-out infinite;
+}
+
+.reader-loading {
+  width: var(--shell);
+  min-height: 28rem;
+  margin: 3rem auto;
+}
+
+.table-loading {
+  min-height: 16rem;
+}
+
+.skeleton {
+  min-height: 20rem;
+  box-shadow: none;
+}
+
+/* ============================================================
+   Empty states
+   ============================================================ */
+
+.empty-state,
+.admin-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-state svg,
+.admin-empty svg {
+  color: var(--jade);
+}
+
+.empty-state p,
+.admin-empty p {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 0.88rem;
+}
+
+.not-found {
+  display: grid;
+  min-height: 60vh;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+/* ============================================================
+   Legal
+   ============================================================ */
+
+.legal-sheet {
+  max-width: 46rem;
+  padding: 2.4rem;
+}
+
+.legal-sheet h2 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.4rem;
+}
+
+.legal-sheet p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.legal-draft {
+  margin-top: 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ============================================================
+   Privacy consent
+   ============================================================ */
+
+.consent-banner {
+  position: fixed;
+  z-index: 55;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.consent-actions .button {
+  height: 2.6rem;
+  padding-inline: 1.1rem;
+  font-size: 0.82rem;
+}
+
+.consent-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+/* ============================================================
+   Admin / operations
+   ============================================================ */
+
+.admin-hero {
+  padding: 4rem 0 0;
+}
+
+.admin-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.protected-label {
+  display: inline-flex;
+  height: 2.4rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.9rem;
+  border: 1px solid rgba(52, 122, 99, 0.35);
+  border-radius: var(--pill);
+  background: rgba(52, 122, 99, 0.07);
+  color: var(--jade);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.admin-nav {
+  position: sticky;
+  top: 6rem;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--card);
+}
+
+.admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.4rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.18s ease;
+}
+
+.admin-nav a:hover {
+  background: rgba(15, 47, 45, 0.04);
+}
+
+.admin-nav a[aria-current="page"] {
+  background: rgba(212, 168, 79, 0.16);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+
+.admin-workspace {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.admin-toolbar h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.admin-toolbar .button {
+  height: 2.5rem;
+  padding-inline: 1.1rem;
+  font-size: 0.8rem;
+}
+
+.admin-reason {
+  padding: 1rem 1.4rem;
+  font-size: 0.76rem;
+}
+
+.admin-reason svg {
+  color: var(--saffron);
+}
+
+/* ============================================================
+   Night surface (design frame 1b)
+   ============================================================ */
+
+[data-surface="night"] .home-hero,
+[data-surface="night"] .reader-stage {
+  color: var(--night-ink);
+  background:
+    radial-gradient(
+      circle at 50% 12%,
+      rgba(117, 198, 158, 0.16),
+      transparent 34rem
+    ),
+    linear-gradient(170deg, var(--night-2), var(--night) 70%);
+}
+
+[data-surface="night"] .home-hero {
+  padding-block: 1.25rem 6rem;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+[data-surface="night"] .site-header {
+  background: transparent;
+}
+
+[data-surface="night"] .header-inner {
+  border-color: rgba(240, 223, 184, 0.14);
+  background: rgba(255, 252, 245, 0.05);
+  box-shadow: none;
+}
+
+[data-surface="night"] .brand strong,
+[data-surface="night"] .language-switcher > summary,
+[data-surface="night"] .surface-toggle,
+[data-surface="night"] .mobile-menu > summary {
+  color: var(--night-ink);
+  border-color: rgba(240, 223, 184, 0.22);
+}
+
+[data-surface="night"] .desktop-nav nav a {
+  color: var(--night-muted);
+}
+
+[data-surface="night"] .desktop-nav nav a:hover {
+  background: rgba(255, 252, 245, 0.07);
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .desktop-nav nav a[aria-current="page"] {
+  background: rgba(117, 198, 158, 0.14);
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .header-actions .button-jade,
+[data-surface="night"] .header-actions .button-primary {
+  background: var(--saffron);
+  color: #102b29;
+  box-shadow: none;
+}
+
+/* centred hero */
+[data-surface="night"] .hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 5rem;
+  text-align: center;
+}
+
+[data-surface="night"] .hero-copy {
+  display: grid;
+  justify-items: center;
+}
+
+[data-surface="night"] .hero-copy .eyebrow {
+  margin-bottom: 1.8rem;
+  color: var(--saffron-bright);
+  letter-spacing: 0.22em;
+}
+
+[data-surface="night"] .display-title {
+  max-width: 19ch;
+  font-size: clamp(2.8rem, 6.4vw, 5rem);
+  letter-spacing: -0.05em;
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .hero-copy .lede {
+  max-width: 40rem;
+  color: #c6d4ce;
+  font-size: 1.1rem;
+}
+
+[data-surface="night"] .hero-actions {
+  justify-content: center;
+}
+
+[data-surface="night"] .hero-actions .button-primary {
+  background: var(--saffron);
+  color: #102b29;
+  box-shadow: 0 10px 28px rgba(4, 22, 21, 0.32);
+}
+
+[data-surface="night"] .hero-actions .text-link {
+  border-color: rgba(240, 223, 184, 0.28);
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .hero-actions .text-link:hover {
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+[data-surface="night"] .hero-signature {
+  display: none;
+}
+
+[data-surface="night"] .live-metrics {
+  justify-content: center;
+  color: var(--night-faint);
+}
+
+[data-surface="night"] .live-metric strong {
+  color: var(--night-ink);
+}
+
+/* dark reciting room */
+[data-surface="night"] .reader-stage {
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  border-color: var(--line-strong);
+}
+
+[data-surface="night"] .reader-sheet {
+  border-inline-end-color: rgba(240, 223, 184, 0.12);
+}
+
+[data-surface="night"] .reader-meta,
+[data-surface="night"] .reader-supporting p,
+[data-surface="night"] .audio-panel p {
+  color: var(--night-faint);
+}
+
+[data-surface="night"] .arabic-text {
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .transliteration {
+  color: #9db0a8;
+}
+
+[data-surface="night"] .reader-supporting h2,
+[data-surface="night"] .audio-panel h2 {
+  color: var(--saffron-bright);
+}
+
+[data-surface="night"] .audio-panel {
+  border-color: rgba(240, 223, 184, 0.14);
+  background: rgba(8, 36, 34, 0.55);
+  box-shadow: none;
+}
+
+[data-surface="night"] .back-link {
+  border-color: rgba(240, 223, 184, 0.18);
+  color: var(--night-muted);
+}
+
+[data-surface="night"] .back-link:hover {
+  border-color: var(--saffron);
+  color: var(--saffron);
+}
+
+[data-surface="night"] .reader-counter,
+[data-surface="night"] .counter-unavailable {
+  border-inline-start: 1px solid rgba(240, 223, 184, 0.12);
+  background: transparent;
+}
+
+[data-surface="night"] .counter-copy .eyebrow {
+  color: var(--saffron-bright);
+}
+
+[data-surface="night"] .counter-copy h2,
+[data-surface="night"] .counter-unavailable h2 {
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .misbaha[data-ring] {
+  background: conic-gradient(
+    var(--saffron) var(--ring-progress, 0%),
+    rgba(255, 252, 245, 0.09) 0
+  );
+}
+
+[data-surface="night"] .misbaha::before {
+  background: radial-gradient(
+    circle,
+    rgba(212, 168, 79, 0.18),
+    transparent 62%
+  );
+}
+
+[data-surface="night"] .misbaha::after,
+[data-surface="night"] .bead-ring {
+  border-color: rgba(240, 223, 184, 0.12);
+}
+
+[data-surface="night"] .misbaha-center {
+  border-color: rgba(240, 223, 184, 0.16);
+  background: rgba(8, 36, 34, 0.92);
+  box-shadow:
+    inset 0 0 0 0.6rem rgba(255, 252, 245, 0.02),
+    0 24px 60px rgba(2, 18, 17, 0.5);
+}
+
+[data-surface="night"] .count-button > span[aria-hidden],
+[data-surface="night"] .halo-action strong {
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .count-button strong,
+[data-surface="night"] .halo-action small {
+  color: var(--night-faint);
+}
+
+[data-surface="night"] .counter-tally {
+  border-top-color: rgba(240, 223, 184, 0.12);
+}
+
+[data-surface="night"] .counter-tally > div,
+[data-surface="night"] .sitting-progress,
+[data-surface="night"] .counter-unavailable p {
+  color: var(--night-faint);
+}
+
+[data-surface="night"] .counter-tally strong {
+  color: var(--night-ink);
+}
+
+[data-surface="night"] .content-status {
+  border-color: rgba(240, 223, 184, 0.2);
+  background: rgba(8, 36, 34, 0.4);
+}
+
+/* ============================================================
+   Motion
+   ============================================================ */
+
+@keyframes gd-halo {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes gd-live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(71, 185, 141, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 0.5rem rgba(71, 185, 141, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(71, 185, 141, 0);
+  }
+}
+
+@keyframes gd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gd-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   RTL adjustments
+   ============================================================ */
+
+[dir="rtl"] .card-link svg,
+[dir="rtl"] .back-link svg,
+[dir="rtl"] .button svg,
+[dir="rtl"] .locale-cards svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .stat-bars .bars,
+[dir="rtl"] .live-metrics {
+  direction: ltr;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 1080px) {
+  .library-grid,
+  .statistics-grid,
+  .personal-totals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .practice-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-stage,
+  [data-surface="night"] .reader-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-sheet {
+    padding: 2rem 2rem 3rem;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .reader-counter,
+  .counter-unavailable {
+    padding: 2.5rem 1.5rem;
+  }
+
+  [data-surface="night"] .reader-counter,
+  [data-surface="night"] .counter-unavailable {
+    border-inline-start: 0;
+    border-top: 1px solid rgba(240, 223, 184, 0.12);
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-grid,
+  .goal-panel,
+  .auth-grid,
+  .member-layout,
+  .admin-layout,
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .hero-signature {
+    min-height: 20rem;
+  }
+
+  .misbaha {
+    --bead-radius: 7.7rem;
+    width: 19rem;
+    height: 19rem;
+  }
+
+  .member-nav,
+  .admin-nav {
+    position: static;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .library-search {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 620px) {
+  .section {
+    padding-block: 3.5rem;
+  }
+
+  .section-tight {
+    padding-block: 2.5rem 3.5rem;
+  }
+
+  .library-grid,
+  .statistics-grid,
+  .personal-totals,
+  .badge-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .goal-panel,
+  .legal-sheet {
+    padding: 1.6rem;
+  }
+
+  .language-switcher > summary span {
+    display: none;
+  }
+
+  .count-button > span[aria-hidden] {
+    font-size: 4.4rem;
+  }
+}
+
+/* preview chrome only — not part of the app */
+body{background:#e6e2d8;padding:2.5rem}
+.preview-label{max-width:1440px;margin:2.5rem auto .75rem;font-family:"Space Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8a8578}
+.preview-frame{max-width:1440px;margin-inline:auto;border:1px solid rgba(15,47,45,.16);border-radius:1.25rem;overflow:hidden;box-shadow:0 24px 70px rgba(15,47,45,.12)}
+.preview-frame .site-header{position:static}
+.preview-note{max-width:1440px;margin:0 auto 2rem;font-family:Manrope,sans-serif;font-size:.85rem;color:#69736f}
+</style></head><body>
+<p class="preview-label" style="margin-top:0">Global Durood — implemented stylesheet, rendered from src/app/globals.css</p>
+<p class="preview-note">Static preview. Markup mirrors the React components; every rule below comes from the real stylesheet. Fonts are loaded from Google here for preview convenience only — the app self-hosts them via next/font.</p>
+<p class="preview-label">1a Daylight — home</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="home-hero"><div class="shell hero-grid">
+ <div class="hero-copy">
+  <p class="eyebrow">A living circle of salawat</p>
+  <h1 class="display-title">Millions of quiet recitations, counted as one.</h1>
+  <p class="lede">Read an approved Durood at your own pace. Every deliberate tap is one recitation — added to a shared global total, and to nothing else.</p>
+  <div class="hero-actions"><a class="button button-primary" href="#">Begin reciting <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="text-link" href="#">Explore the library</a></div>
+  <section class="live-pulse"><div class="live-pulse-heading"></div><div class="live-metrics">
+    <div class="live-metric"><span><strong>184,209</strong><small>recited today</small></span></div>
+    <div class="live-metric"><span><strong>1,247</strong><small>people present</small></span></div>
+    <div class="live-metric"><span><strong>63</strong><small>countries</small></span></div>
+  </div></section>
+ </div>
+ <div class="hero-signature">
+  <div class="misbaha"><div class="bead-ring"><span style="--bead-index:0"></span><span style="--bead-index:1"></span><span style="--bead-index:2"></span><span style="--bead-index:3"></span><span style="--bead-index:4"></span><span style="--bead-index:5"></span><span style="--bead-index:6"></span><span style="--bead-index:7"></span><span style="--bead-index:8"></span><span style="--bead-index:9"></span><span style="--bead-index:10"></span><span style="--bead-index:11"></span><span style="--bead-index:12"></span><span style="--bead-index:13"></span><span style="--bead-index:14"></span><span style="--bead-index:15"></span><span style="--bead-index:16"></span><span style="--bead-index:17"></span><span style="--bead-index:18"></span><span style="--bead-index:19"></span><span style="--bead-index:20"></span><span style="--bead-index:21"></span><span style="--bead-index:22"></span><span style="--bead-index:23"></span><span style="--bead-index:24"></span><span style="--bead-index:25"></span><span style="--bead-index:26"></span><span style="--bead-index:27"></span><span style="--bead-index:28"></span><span style="--bead-index:29"></span><span style="--bead-index:30"></span><span style="--bead-index:31"></span><span style="--bead-index:32"></span></div><div class="misbaha-center">
+   <a class="halo-action" href="#"><span class="halo-arabic" lang="ar">&#65018;</span><strong>Durood Ibrahim</strong><small>2 minute read</small></a>
+  </div></div>
+ </div>
+</div></section>
+<section class="section practice-section"><div class="shell quiet-grid">
+ <div class="quiet-intro">
+  <p class="eyebrow">The practice</p>
+  <h2 class="page-title">A counter designed to disappear.</h2>
+  <p class="lede">No streaks to protect, no audience to perform for. Your tap marks one recitation; the network quietly carries the total forward.</p>
+ </div>
+ <ol class="practice-steps">
+  <li><span class="step-index utility">01</span><div><h3>Read</h3><p>Choose an approved Durood and settle into the text — Arabic, transliteration, meaning.</p></div></li>
+  <li><span class="step-index utility">02</span><div><h3>Count</h3><p>One intentional tap records one recitation. Never a bulk entry, never an estimate.</p></div></li>
+  <li><span class="step-index utility">03</span><div><h3>Join</h3><p>Guests add to the global total anonymously. Members may keep a private history.</p></div></li>
+ </ol>
+</div></section>
+<section class="section-tight goal-section"><div class="shell goal-panel">
+ <div><p class="eyebrow">Shared intention</p><h2>One hundred million salawat</h2>
+ <p>Every accepted recitation moves this goal. No personal details are required to contribute.</p></div>
+ <div class="goal-meter">
+  <div class="goal-value utility"><span>62%</span><small>Progress</small></div>
+  <div class="meter-track"><span style="width:62%"></span></div>
+  <p class="utility">62,341,900 / 100,000,000</p>
+ </div>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">1b Night circle — home (same components, data-surface="night")</p>
+<div class="preview-frame"><div class="site-frame" data-surface="night" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="home-hero"><div class="shell hero-grid">
+ <div class="hero-copy">
+  <p class="eyebrow">A living circle of salawat</p>
+  <h1 class="display-title">Millions of quiet recitations, counted as one.</h1>
+  <p class="lede">Read an approved Durood at your own pace. Every deliberate tap is one recitation — added to a shared global total, and to nothing else.</p>
+  <div class="hero-actions"><a class="button button-primary" href="#">Begin reciting <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="text-link" href="#">Explore the library</a></div>
+  <section class="live-pulse"><div class="live-pulse-heading"></div><div class="live-metrics">
+    <div class="live-metric"><span><strong>184,209</strong><small>recited today</small></span></div>
+    <div class="live-metric"><span><strong>1,247</strong><small>people present</small></span></div>
+    <div class="live-metric"><span><strong>63</strong><small>countries</small></span></div>
+  </div></section>
+ </div>
+ <div class="hero-signature">
+  <div class="misbaha"><div class="bead-ring"><span style="--bead-index:0"></span><span style="--bead-index:1"></span><span style="--bead-index:2"></span><span style="--bead-index:3"></span><span style="--bead-index:4"></span><span style="--bead-index:5"></span><span style="--bead-index:6"></span><span style="--bead-index:7"></span><span style="--bead-index:8"></span><span style="--bead-index:9"></span><span style="--bead-index:10"></span><span style="--bead-index:11"></span><span style="--bead-index:12"></span><span style="--bead-index:13"></span><span style="--bead-index:14"></span><span style="--bead-index:15"></span><span style="--bead-index:16"></span><span style="--bead-index:17"></span><span style="--bead-index:18"></span><span style="--bead-index:19"></span><span style="--bead-index:20"></span><span style="--bead-index:21"></span><span style="--bead-index:22"></span><span style="--bead-index:23"></span><span style="--bead-index:24"></span><span style="--bead-index:25"></span><span style="--bead-index:26"></span><span style="--bead-index:27"></span><span style="--bead-index:28"></span><span style="--bead-index:29"></span><span style="--bead-index:30"></span><span style="--bead-index:31"></span><span style="--bead-index:32"></span></div><div class="misbaha-center">
+   <a class="halo-action" href="#"><span class="halo-arabic" lang="ar">&#65018;</span><strong>Durood Ibrahim</strong><small>2 minute read</small></a>
+  </div></div>
+ </div>
+</div></section>
+<section class="section practice-section"><div class="shell quiet-grid">
+ <div class="quiet-intro">
+  <p class="eyebrow">The practice</p>
+  <h2 class="page-title">A counter designed to disappear.</h2>
+  <p class="lede">No streaks to protect, no audience to perform for. Your tap marks one recitation; the network quietly carries the total forward.</p>
+ </div>
+ <ol class="practice-steps">
+  <li><span class="step-index utility">01</span><div><h3>Read</h3><p>Choose an approved Durood and settle into the text — Arabic, transliteration, meaning.</p></div></li>
+  <li><span class="step-index utility">02</span><div><h3>Count</h3><p>One intentional tap records one recitation. Never a bulk entry, never an estimate.</p></div></li>
+  <li><span class="step-index utility">03</span><div><h3>Join</h3><p>Guests add to the global total anonymously. Members may keep a private history.</p></div></li>
+ </ol>
+</div></section>
+<section class="section-tight goal-section"><div class="shell goal-panel">
+ <div><p class="eyebrow">Shared intention</p><h2>One hundred million salawat</h2>
+ <p>Every accepted recitation moves this goal. No personal details are required to contribute.</p></div>
+ <div class="goal-meter">
+  <div class="goal-value utility"><span>62%</span><small>Progress</small></div>
+  <div class="meter-track"><span style="width:62%"></span></div>
+  <p class="utility">62,341,900 / 100,000,000</p>
+ </div>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">2a — library</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="page-hero"><div class="shell"><p class="eyebrow">Approved recitations</p>
+<h1 class="page-title">Choose a text to settle into.</h1></div></section>
+<section class="section-tight"><div class="shell"><div class="library-view">
+ <label class="library-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the library"></label>
+ <div class="library-chips">
+  <button aria-pressed="true">All</button><button aria-pressed="false">Short</button>
+  <button aria-pressed="false">In prayer</button><button aria-pressed="false">With audio</button>
+ </div>
+ <div class="library-grid"><article class="durood-card surface">
+ <div class="durood-card-top"><span class="status-preview">Preview &middot; review required</span><span class="utility read-duration">2 min</span></div>
+ <div class="card-glyph">&#65018;</div><h2>Durood Ibrahim</h2><p>The well-known salawat recited in the final sitting of prayer.</p>
+ <a class="card-link" href="#">Read and count <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article><article class="durood-card surface">
+ <div class="durood-card-top"><span class="status-preview">Preview &middot; review required</span><span class="utility read-duration">1 min</span></div>
+ <div class="card-glyph">&#65018;</div><h2>Short Salawat</h2><p>A concise salawat for a calm, repeatable recitation.</p>
+ <a class="card-link" href="#">Read and count <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article><article class="durood-card surface">
+ <div class="durood-card-top"><span class="status-published">Published</span><span class="utility read-duration">3 min</span></div>
+ <div class="card-glyph">&#65018;</div><h2>Durood Taj</h2><p>Awaiting translation review before publication.</p>
+ <a class="card-link" href="#">Read and count <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article></div>
+</div></div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">2a — rankings</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="page-hero"><div class="shell"><p class="eyebrow">Opt-in rankings</p>
+<h1 class="page-title">Only those who chose to be seen.</h1></div></section>
+<section class="section-tight"><div class="shell"><div class="ranking-view surface">
+ <div class="period-tabs"><button aria-pressed="true">Daily</button><button aria-pressed="false">Weekly</button>
+ <button aria-pressed="false">Monthly</button><button aria-pressed="false">Season</button><button aria-pressed="false">Lifetime</button></div>
+ <div class="table-scroll"><table><thead><tr><th>Rank</th><th>Reciter</th><th>Country</th><th>Recitations</th></tr></thead>
+ <tbody><tr><td class="rank-number utility">01</td><td><span class="avatar">A</span>Aisha R.</td><td>United Kingdom</td><td class="utility">1,204</td></tr><tr><td class="rank-number utility">02</td><td><span class="avatar">M</span>Muhammad Y.</td><td>India</td><td class="utility">1,180</td></tr><tr><td class="rank-number utility">03</td><td><span class="avatar">F</span>Fatima S.</td><td>—</td><td class="utility">1,180</td></tr><tr><td class="rank-number utility">04</td><td><span class="avatar">B</span>Bilal A.</td><td>Pakistan</td><td class="utility">946</td></tr><tr><td class="rank-number utility">05</td><td><span class="avatar">Z</span>Zainab H.</td><td>United Arab Emirates</td><td class="utility">812</td></tr></tbody></table>
+ <p class="ranking-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Names shown are display names. Email, city and legal name are never published.</span></p>
+ </div></div></div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">2a — statistics</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="page-hero"><div class="shell"><p class="eyebrow">Network health</p>
+<h1 class="page-title">Totals only. Never a person&rsquo;s history.</h1></div></section>
+<section class="section-tight"><div class="shell">
+ <div class="statistics-grid"><article class="stat-card surface"><strong class="utility">184,209</strong><span>Today</span></article><article class="stat-card surface"><strong class="utility">42.8M</strong><span>All time</span></article><article class="stat-card surface"><strong class="utility">9,431</strong><span>Active today</span></article><article class="stat-card surface"><strong class="utility">63</strong><span>Countries</span></article></div>
+ <section class="stat-bars surface"><header><span>Recitations &middot; last 14 days</span><span>Asia/Kolkata day boundaries</span></header>
+ <div class="bars"><span style="height:52%"></span><span style="height:61%"></span><span style="height:44%"></span><span style="height:73%"></span><span style="height:88%"></span><span style="height:66%"></span><span style="height:79%"></span><span style="height:95%"></span><span style="height:71%"></span><span style="height:84%"></span><span style="height:100%"></span><span style="height:76%"></span><span style="height:90%"></span><span style="height:68%"></span></div></section>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">2a — my space</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="page-hero"><div class="shell"><p class="eyebrow">Private overview</p>
+<h1 class="page-title">Your space</h1></div></section>
+<section class="section-tight"><div class="shell member-layout">
+ <nav class="member-nav"><a href="#" aria-current="page">My space</a><a href="#">Profile</a><a href="#">Goals</a><a href="#">Badges</a><a href="#">Settings</a></nav>
+ <div><div class="dashboard-grid">
+  <section class="personal-totals">
+   <article class="surface"><span>Today</span><strong class="utility">132</strong></article>
+   <article class="surface"><span>This week</span><strong class="utility">910</strong></article>
+   <article class="surface"><span>This month</span><strong class="utility">3,884</strong></article>
+   <article class="surface"><span>Lifetime</span><strong class="utility">41,207</strong></article>
+  </section>
+  <section class="activity-panel surface"><div class="panel-heading"><h2>Recent sittings</h2><a href="#">Start a recitation</a></div>
+  <div class="empty-state"><p>Nothing recorded yet. Your sittings stay private to you.</p></div></section>
+ </div></div>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">2a — log in</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="auth-page"><div class="shell auth-grid">
+ <div class="auth-intro"><p class="eyebrow">Members</p>
+  <h1 class="page-title">You never have to sign in to recite.</h1>
+  <p class="lede">An account only adds a private history, personal intentions and optional rankings. Guest recitations still count toward the global total.</p>
+  <div class="auth-trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Passwords are protected with Argon2id. Sessions stay in secure HttpOnly cookies.</span></div>
+ </div>
+ <div class="auth-card">
+  <button class="google-button" type="button">Continue with Google</button>
+  <div class="form-divider"><span>or email</span></div>
+  <form><label><span>Email</span><input type="email"></label>
+  <label><span>Password</span><input type="password"></label>
+  <button class="button button-primary submit-button" type="button">Log in <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <a class="forgot-link" href="#">Forgot password?</a></form>
+  <div class="auth-switch"><span>New here?</span><a href="#">Create an account</a></div>
+ </div>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">Reader + counter — daylight</p>
+<div class="preview-frame"><div class="site-frame" data-surface="daylight" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="reader-head"><div class="shell">
+ <a class="back-link" href="#">&larr; Library</a>
+ <div class="reader-heading-grid">
+  <div><p class="eyebrow">Read and count</p><h1 class="page-title">Durood Ibrahim</h1>
+  <p class="lede">The well-known salawat recited in the final sitting of prayer.</p></div>
+  <div class="content-status"><span>Content under review</span><small>Interface preview only. Human religious review is required before publication.</small></div>
+ </div>
+</div></section>
+<section class="section-tight"><div class="shell reader-stage">
+ <article class="reader-sheet">
+  <div class="reader-meta utility"><span>2 min read</span><span>Preview &middot; v0</span></div>
+  <p class="arabic-text" dir="rtl" lang="ar">&#1575;&#1604;&#1604;&#1617;&#1607;&#1615;&#1605;&#1617;&#1614; &#1589;&#1614;&#1604;&#1616;&#1617; &#1593;&#1614;&#1604;&#1614;&#1609; &#1605;&#1615;&#1581;&#1614;&#1605;&#1617;&#1614;&#1583;&#1613; &#1608;&#1614;&#1593;&#1614;&#1604;&#1614;&#1609; &#1570;&#1604;&#1616; &#1605;&#1615;&#1581;&#1614;&#1605;&#1617;&#1614;&#1583;&#1613; &#1603;&#1614;&#1605;&#1614;&#1575; &#1589;&#1614;&#1604;&#1617;&#1614;&#1610;&#1618;&#1578;&#1614; &#1593;&#1614;&#1604;&#1614;&#1609; &#1573;&#1616;&#1576;&#1618;&#1585;&#1614;&#1575;&#1607;&#1616;&#1610;&#1605;&#1614;</p>
+  <div class="reader-supporting">
+   <section><h2>Transliteration</h2><p class="transliteration">Allahumma salli &lsquo;ala Muhammadin wa &lsquo;ala ali Muhammadin kama sallaita &lsquo;ala Ibrahima.</p></section>
+   <section><h2>Meaning</h2><p>O Allah, send grace and blessings upon Muhammad and the family of Muhammad, as You sent grace and blessings upon Ibrahim.</p></section>
+  </div>
+  <section class="audio-panel"><div><div><h2>Audio</h2><p>Recitation audio is pending review.</p></div></div></section>
+ </article>
+ <section class="reader-counter">
+  <div class="counter-copy"><p class="eyebrow">This sitting</p><h2>Recitations</h2></div>
+  <div class="misbaha misbaha-compact" data-ring style="--ring-progress:33%">
+   <div class="bead-ring"><span style="--bead-index:0"></span><span style="--bead-index:1"></span><span style="--bead-index:2"></span><span style="--bead-index:3"></span><span style="--bead-index:4"></span><span style="--bead-index:5"></span><span style="--bead-index:6"></span><span style="--bead-index:7"></span><span style="--bead-index:8"></span><span style="--bead-index:9"></span><span style="--bead-index:10"></span><span style="--bead-index:11"></span><span style="--bead-index:12"></span><span style="--bead-index:13"></span><span style="--bead-index:14"></span><span style="--bead-index:15"></span><span style="--bead-index:16"></span><span style="--bead-index:17"></span><span style="--bead-index:18"></span><span style="--bead-index:19"></span><span style="--bead-index:20"></span><span style="--bead-index:21"></span><span style="--bead-index:22"></span><span style="--bead-index:23"></span><span style="--bead-index:24"></span><span style="--bead-index:25"></span><span style="--bead-index:26"></span><span style="--bead-index:27"></span><span style="--bead-index:28"></span><span style="--bead-index:29"></span><span style="--bead-index:30"></span><span style="--bead-index:31"></span><span style="--bead-index:32"></span></div>
+   <div class="misbaha-center"><button class="count-button" type="button"><span aria-hidden="true">33</span><strong>Tap to count</strong><small>hint</small></button></div>
+  </div>
+  <p class="utility sitting-progress">33 / 100</p>
+  <div class="counter-tally">
+   <div class="sync-status"><span>All saved</span></div>
+  </div>
+ </section>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div><p class="preview-label">Reader + counter — night</p>
+<div class="preview-frame"><div class="site-frame" data-surface="night" dir="ltr" lang="en">
+<header class="site-header"><div class="shell header-inner">
+ <a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <div class="desktop-nav"><nav>
+  <a href="#" aria-current="page">Home</a><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Statistics</a><a href="#">My space</a>
+ </nav></div>
+ <div class="header-actions">
+  <button class="surface-toggle" type="button">☾</button>
+  <details class="language-switcher"><summary><span>English</span></summary></details>
+  <a class="button button-jade" href="#">Log in</a>
+ </div>
+</div></header>
+<section class="reader-head"><div class="shell">
+ <a class="back-link" href="#">&larr; Library</a>
+ <div class="reader-heading-grid">
+  <div><p class="eyebrow">Read and count</p><h1 class="page-title">Durood Ibrahim</h1>
+  <p class="lede">The well-known salawat recited in the final sitting of prayer.</p></div>
+  <div class="content-status"><span>Content under review</span><small>Interface preview only. Human religious review is required before publication.</small></div>
+ </div>
+</div></section>
+<section class="section-tight"><div class="shell reader-stage">
+ <article class="reader-sheet">
+  <div class="reader-meta utility"><span>2 min read</span><span>Preview &middot; v0</span></div>
+  <p class="arabic-text" dir="rtl" lang="ar">&#1575;&#1604;&#1604;&#1617;&#1607;&#1615;&#1605;&#1617;&#1614; &#1589;&#1614;&#1604;&#1616;&#1617; &#1593;&#1614;&#1604;&#1614;&#1609; &#1605;&#1615;&#1581;&#1614;&#1605;&#1617;&#1614;&#1583;&#1613; &#1608;&#1614;&#1593;&#1614;&#1604;&#1614;&#1609; &#1570;&#1604;&#1616; &#1605;&#1615;&#1581;&#1614;&#1605;&#1617;&#1614;&#1583;&#1613; &#1603;&#1614;&#1605;&#1614;&#1575; &#1589;&#1614;&#1604;&#1617;&#1614;&#1610;&#1618;&#1578;&#1614; &#1593;&#1614;&#1604;&#1614;&#1609; &#1573;&#1616;&#1576;&#1618;&#1585;&#1614;&#1575;&#1607;&#1616;&#1610;&#1605;&#1614;</p>
+  <div class="reader-supporting">
+   <section><h2>Transliteration</h2><p class="transliteration">Allahumma salli &lsquo;ala Muhammadin wa &lsquo;ala ali Muhammadin kama sallaita &lsquo;ala Ibrahima.</p></section>
+   <section><h2>Meaning</h2><p>O Allah, send grace and blessings upon Muhammad and the family of Muhammad, as You sent grace and blessings upon Ibrahim.</p></section>
+  </div>
+  <section class="audio-panel"><div><div><h2>Audio</h2><p>Recitation audio is pending review.</p></div></div></section>
+ </article>
+ <section class="reader-counter">
+  <div class="counter-copy"><p class="eyebrow">This sitting</p><h2>Recitations</h2></div>
+  <div class="misbaha misbaha-compact" data-ring style="--ring-progress:33%">
+   <div class="bead-ring"><span style="--bead-index:0"></span><span style="--bead-index:1"></span><span style="--bead-index:2"></span><span style="--bead-index:3"></span><span style="--bead-index:4"></span><span style="--bead-index:5"></span><span style="--bead-index:6"></span><span style="--bead-index:7"></span><span style="--bead-index:8"></span><span style="--bead-index:9"></span><span style="--bead-index:10"></span><span style="--bead-index:11"></span><span style="--bead-index:12"></span><span style="--bead-index:13"></span><span style="--bead-index:14"></span><span style="--bead-index:15"></span><span style="--bead-index:16"></span><span style="--bead-index:17"></span><span style="--bead-index:18"></span><span style="--bead-index:19"></span><span style="--bead-index:20"></span><span style="--bead-index:21"></span><span style="--bead-index:22"></span><span style="--bead-index:23"></span><span style="--bead-index:24"></span><span style="--bead-index:25"></span><span style="--bead-index:26"></span><span style="--bead-index:27"></span><span style="--bead-index:28"></span><span style="--bead-index:29"></span><span style="--bead-index:30"></span><span style="--bead-index:31"></span><span style="--bead-index:32"></span></div>
+   <div class="misbaha-center"><button class="count-button" type="button"><span aria-hidden="true">33</span><strong>Tap to count</strong><small>hint</small></button></div>
+  </div>
+  <p class="utility sitting-progress">33 / 100</p>
+  <div class="counter-tally">
+   <div class="sync-status"><span>All saved</span></div>
+  </div>
+ </section>
+</div></section>
+<footer class="site-footer"><div class="shell footer-grid">
+ <div><a class="brand" href="#"><span class="brand-mark"><span></span></span><span><strong>Global Durood</strong></span></a>
+ <p>Count with presence. Share without display.</p></div>
+ <nav><a href="#">Durood</a><a href="#">Rankings</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+ <p class="footer-note">Global day boundaries use Asia/Kolkata.<br>&copy; 2026 Global Durood</p>
+</div></footer></div></div>
+</body></html>
