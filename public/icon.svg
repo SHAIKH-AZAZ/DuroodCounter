@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Global Durood">
+  <rect width="512" height="512" rx="120" fill="#0b1026"/>
+  <circle cx="256" cy="256" r="166" fill="none" stroke="#47b98d" stroke-width="26" stroke-dasharray="15 16" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="114" fill="#f7f4ec"/>
+  <path d="M256 165c-13 29-38 53-69 67 10 72 70 117 69 117 0 0 59-45 69-117-31-14-56-38-69-67Z" fill="#167865"/>
+  <circle cx="256" cy="77" r="17" fill="#d69b28"/>
+  <circle cx="256" cy="435" r="17" fill="#d69b28"/>
+</svg>

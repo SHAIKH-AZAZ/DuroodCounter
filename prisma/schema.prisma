@@ -1,0 +1,552 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  EN
+  UR
+  AR
+  HI
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+  CONTENT_EDITOR
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaKind {
+  AUDIO
+  IMAGE
+  CERTIFICATE
+}
+
+enum CountSource {
+  WEB
+  GUEST
+  DEVICE
+}
+
+enum PeriodType {
+  DAY
+  WEEK
+  MONTH
+  SEASON
+  LIFETIME
+}
+
+enum SeasonStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum PartnerStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+enum DeviceStatus {
+  UNLINKED
+  ACTIVE
+  REVOKED
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETE
+  FAILED
+}
+
+model User {
+  id                  String              @id @default(uuid())
+  email               String              @unique
+  passwordHash        String?
+  name                String
+  country             String
+  language            Locale              @default(EN)
+  role                Role                @default(USER)
+  status              UserStatus          @default(ACTIVE)
+  emailVerifiedAt     DateTime?
+  totpSecretEncrypted String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  deletedAt           DateTime?
+  profile             UserProfile?
+  oauthIdentities     OAuthIdentity[]
+  refreshSessions     RefreshSession[]
+  verificationTokens  VerificationToken[]
+  favorites           Favorite[]
+  counterSessions     CounterSession[]
+  lifetimeCount       UserLifetimeCount?
+  dailyCounts         UserDailyCount[]
+  seasonCounts        SeasonUserCount[]
+  badges              UserBadge[]
+  goals               UserGoal[]
+  devices             PartnerDevice[]
+  batches             RecitationBatch[]
+  auditLogs            AuditLog[]          @relation("AuditActor")
+  createdDuroods       Durood[]            @relation("DuroodCreator")
+  reviewedDuroods      Durood[]            @relation("DuroodReviewer")
+  createdGlobalGoals   GlobalGoal[]         @relation("GlobalGoalCreator")
+  createdAdjustments   CounterAdjustment[] @relation("AdjustmentCreator")
+  adjustmentSubjects  CounterAdjustment[] @relation("AdjustmentSubject")
+
+  @@index([status, role])
+}
+
+model UserProfile {
+  userId             String   @id
+  displayName        String
+  phone              String?
+  city               String?
+  avatarUrl          String?
+  leaderboardVisible Boolean  @default(false)
+  countryVisible     Boolean  @default(false)
+  timezone           String   @default("Asia/Kolkata")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OAuthIdentity {
+  id                String   @id @default(uuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  email             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model RefreshSession {
+  id              String   @id @default(uuid())
+  userId          String
+  familyId        String
+  tokenHash       String   @unique
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  reuseDetectedAt DateTime?
+  replacedById    String?
+  userAgent       String?
+  ipHash          String?
+  createdAt       DateTime @default(now())
+  lastUsedAt      DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, familyId])
+  @@index([expiresAt])
+}
+
+model VerificationToken {
+  id         String       @id @default(uuid())
+  userId     String?
+  email      String
+  purpose    TokenPurpose
+  tokenHash  String       @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime     @default(now())
+  user       User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose])
+  @@index([expiresAt])
+}
+
+model Durood {
+  id                  String              @id @default(uuid())
+  slug                String              @unique
+  arabicText          String
+  transliteration     String?
+  status              ContentStatus       @default(DRAFT)
+  version             Int                 @default(1)
+  guestLimitPerMinute Int                 @default(60)
+  memberLimitPerMinute Int                @default(120)
+  publishedAt         DateTime?
+  createdById         String?
+  reviewedById        String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  createdBy           User?               @relation("DuroodCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedBy          User?               @relation("DuroodReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  translations        DuroodTranslation[]
+  media               MediaAsset[]
+  favorites           Favorite[]
+  batches             RecitationBatch[]
+
+  @@index([status, publishedAt])
+}
+
+model DuroodTranslation {
+  id          String @id @default(uuid())
+  duroodId    String
+  locale      Locale
+  title       String
+  meaning     String
+  description String?
+  durood      Durood @relation(fields: [duroodId], references: [id], onDelete: Cascade)
+
+  @@unique([duroodId, locale])
+}
+
+model MediaAsset {
+  id         String    @id @default(uuid())
+  duroodId   String?
+  kind       MediaKind
+  locale     Locale?
+  storageKey String    @unique
+  publicUrl  String
+  mimeType   String
+  bytes      BigInt
+  checksum   String
+  rights     String
+  createdAt  DateTime  @default(now())
+  durood     Durood?   @relation(fields: [duroodId], references: [id], onDelete: Cascade)
+
+  @@index([duroodId, kind])
+}
+
+model Favorite {
+  userId    String
+  duroodId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  durood    Durood   @relation(fields: [duroodId], references: [id], onDelete: Cascade)
+
+  @@id([userId, duroodId])
+}
+
+model CounterSession {
+  id           String            @id @default(uuid())
+  actorKey     String
+  userId       String?
+  anonymousId  String?
+  source       CountSource
+  nextSequence Int               @default(1)
+  total        BigInt            @default(0)
+  startedAt    DateTime          @default(now())
+  lastCountAt  DateTime?
+  closedAt     DateTime?
+  user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  batches      RecitationBatch[]
+
+  @@index([actorKey, closedAt])
+  @@index([userId, startedAt])
+}
+
+model RecitationBatch {
+  id               String            @id @default(uuid())
+  counterSessionId String
+  sequence         Int
+  amount           Int
+  duroodId         String
+  userId           String?
+  source           CountSource
+  occurredAt       DateTime          @default(now())
+  periodDay        DateTime          @db.Date
+  seasonId         String?
+  shard            Int
+  counterSession   CounterSession    @relation(fields: [counterSessionId], references: [id], onDelete: Restrict)
+  durood           Durood            @relation(fields: [duroodId], references: [id], onDelete: Restrict)
+  user             User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  season           CompetitionSeason? @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+
+  @@unique([counterSessionId, sequence])
+  @@index([periodDay, shard])
+  @@index([userId, occurredAt])
+}
+
+model UserLifetimeCount {
+  userId    String   @id
+  total     BigInt   @default(0)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserDailyCount {
+  userId    String
+  day       DateTime @db.Date
+  total     BigInt   @default(0)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day, total])
+}
+
+model GlobalDailyShard {
+  day         DateTime @db.Date
+  shard       Int
+  total       BigInt   @default(0)
+  memberTotal BigInt   @default(0)
+  guestTotal  BigInt   @default(0)
+  deviceTotal BigInt   @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@id([day, shard])
+}
+
+model GlobalLifetimeShard {
+  shard       Int      @id
+  total       BigInt   @default(0)
+  memberTotal BigInt   @default(0)
+  guestTotal  BigInt   @default(0)
+  deviceTotal BigInt   @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+/// PostgreSQL migrations enforce at most one ACTIVE competition season.
+model CompetitionSeason {
+  id         String            @id @default(uuid())
+  name       String
+  status     SeasonStatus      @default(DRAFT)
+  startsAt   DateTime
+  endsAt     DateTime
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  counts     SeasonUserCount[]
+  batches    RecitationBatch[]
+
+  @@index([status, startsAt, endsAt])
+}
+
+model SeasonUserCount {
+  seasonId  String
+  userId    String
+  total     BigInt            @default(0)
+  updatedAt DateTime          @updatedAt
+  season    CompetitionSeason @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([seasonId, userId])
+  @@index([seasonId, total])
+}
+
+model Badge {
+  id          String      @id @default(uuid())
+  key         String      @unique
+  name        String
+  description String
+  threshold   BigInt
+  period      PeriodType  @default(LIFETIME)
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  users       UserBadge[]
+}
+
+model UserBadge {
+  id         String    @id @default(uuid())
+  userId     String
+  badgeId    String
+  awardedAt  DateTime  @default(now())
+  revokedAt  DateTime?
+  revokeReason String?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge      Badge     @relation(fields: [badgeId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, badgeId])
+}
+
+model GlobalGoal {
+  id          String   @id @default(uuid())
+  title       String
+  target      BigInt
+  baseline    BigInt   @default(0)
+  startsAt    DateTime
+  endsAt      DateTime
+  version     Int      @default(1)
+  active      Boolean  @default(true)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   User?    @relation("GlobalGoalCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([active, startsAt, endsAt])
+}
+
+model UserGoal {
+  id        String     @id @default(uuid())
+  userId    String
+  target    BigInt
+  baseline  BigInt     @default(0)
+  period    PeriodType
+  startsAt  DateTime
+  endsAt    DateTime
+  status    GoalStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+}
+
+model CounterAdjustment {
+  id           String               @id @default(uuid())
+  subjectUserId String?
+  amount       BigInt
+  reason       String
+  createdById  String
+  reversesId   String?              @unique
+  createdAt    DateTime             @default(now())
+  subjectUser  User?                @relation("AdjustmentSubject", fields: [subjectUserId], references: [id], onDelete: SetNull)
+  createdBy    User                 @relation("AdjustmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  reverses     CounterAdjustment?   @relation("AdjustmentReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy   CounterAdjustment?   @relation("AdjustmentReversal")
+}
+
+model ScheduledAction {
+  id          String    @id @default(uuid())
+  type        String
+  payload     Json
+  reason      String
+  scheduledFor DateTime
+  completedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([scheduledFor, completedAt, cancelledAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  reason     String
+  before     Json?
+  after      Json?
+  requestId  String
+  ipHash     String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([targetType, targetId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model JobOutbox {
+  id          String    @id @default(uuid())
+  type        String
+  payload     Json
+  uniqueKey   String    @unique
+  status      JobStatus @default(PENDING)
+  attempts    Int       @default(0)
+  availableAt DateTime  @default(now())
+  lockedAt    DateTime?
+  processedAt DateTime?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, availableAt])
+}
+
+model DevicePartner {
+  id                 String             @id @default(uuid())
+  name               String
+  status             PartnerStatus      @default(PENDING)
+  unitsPerMinute     Int                @default(120)
+  unitsPerDay        Int                @default(100000)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  devices            PartnerDevice[]
+  credentials        DeviceCredential[]
+}
+
+model PartnerDevice {
+  id           String             @id @default(uuid())
+  partnerId    String
+  userId       String?
+  serialNumber String             @unique
+  status       DeviceStatus       @default(UNLINKED)
+  lastSequence BigInt             @default(0)
+  linkedAt     DateTime?
+  revokedAt    DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  partner      DevicePartner      @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  user         User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  pairingCodes DevicePairingCode[]
+  submissions  DeviceSubmission[]
+
+  @@index([partnerId, status])
+  @@index([userId, status])
+}
+
+model DeviceCredential {
+  id              String        @id @default(uuid())
+  partnerId       String
+  keyId           String        @unique
+  secretEncrypted String
+  expiresAt       DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  partner         DevicePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, revokedAt])
+}
+
+model DevicePairingCode {
+  id         String        @id @default(uuid())
+  deviceId   String
+  codeHash   String        @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime      @default(now())
+  device     PartnerDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model DeviceSubmission {
+  id             String        @id @default(uuid())
+  deviceId       String
+  sequence       BigInt
+  amount         Int
+  occurredAt     DateTime
+  acceptedAt     DateTime      @default(now())
+  signatureHash  String
+  periodEligible Boolean
+  device         PartnerDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  @@unique([deviceId, sequence])
+  @@index([acceptedAt])
+}
