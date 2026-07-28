@@ -214,6 +214,8 @@ export function ReaderCounter({
         retryWithNewSession = true;
       } else {
         failed = true;
+        if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+        flushTimerRef.current = undefined;
         if (
           error instanceof ApiError &&
           error.status === 409 &&

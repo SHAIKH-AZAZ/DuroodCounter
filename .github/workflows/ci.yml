@@ -12,6 +12,33 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://durood:durood@localhost:5432/durood
+      DIRECT_DATABASE_URL: postgresql://durood:durood@localhost:5432/durood
+      REDIS_URL: redis://localhost:6379
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: durood
+          POSTGRES_USER: durood
+          POSTGRES_PASSWORD: durood
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U durood"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -22,6 +49,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
       - run: pnpm test
       - run: pnpm lint
       - run: pnpm typecheck

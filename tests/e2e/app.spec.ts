@@ -90,13 +90,22 @@ test("login and registration expose the required labelled fields", async ({
   await page.goto("/en/register");
 
   const registration = page.locator("form");
-  await expect(registration.getByLabel("Name")).toBeRequired();
-  await expect(registration.getByLabel("Email")).toBeRequired();
+  await expect(registration.getByLabel("Name")).toHaveJSProperty(
+    "required",
+    true,
+  );
+  await expect(registration.getByLabel("Email")).toHaveJSProperty(
+    "required",
+    true,
+  );
   await expect(registration.getByLabel("Password")).toHaveAttribute(
     "minlength",
     "12",
   );
-  await expect(registration.getByLabel("Country")).toBeRequired();
+  await expect(registration.getByLabel("Country")).toHaveJSProperty(
+    "required",
+    true,
+  );
   await expect(registration.getByLabel("Preferred language")).toBeDisabled();
   await expect(registration.getByLabel("City (optional)")).toBeVisible();
   await expect(registration.getByLabel("Phone (optional)")).toHaveAttribute(

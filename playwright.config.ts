@@ -24,8 +24,14 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm start",
+    env: {
+      DATABASE_URL:
+        process.env.DATABASE_URL ??
+        "postgresql://durood:durood@127.0.0.1:5432/durood",
+      REDIS_URL: process.env.REDIS_URL ?? "redis://127.0.0.1:6380",
+    },
     url: "http://127.0.0.1:3000/en",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
