@@ -150,12 +150,16 @@ test("analytics consent is opt-in and can be revoked", async ({
     .toBe("denied");
 });
 
-test("reader batches ten taps and retries the same failed sequence", async ({
+test("reader preserves failed sequences and drains taps added in flight", async ({
   page,
 }) => {
   await keepAnalyticsOff(page);
 
   const batches: Array<Record<string, unknown>> = [];
+  let releaseSlowBatch = () => {};
+  const slowBatch = new Promise<void>((resolve) => {
+    releaseSlowBatch = resolve;
+  });
   await page.route("**/api/v1/duroods/*", async (route) => {
     await route.fulfill({
       json: {
@@ -197,11 +201,14 @@ test("reader batches ten taps and retries the same failed sequence", async ({
       });
       return;
     }
+    if (batches.length === 3) await slowBatch;
+    const sequence = Number(batches.at(-1)?.sequence);
+    const amount = Number(batches.at(-1)?.amount);
     await route.fulfill({
       json: {
-        accepted: "10",
+        accepted: String(amount),
         duplicate: false,
-        nextSequence: 2,
+        nextSequence: sequence + 1,
       },
     });
   });
@@ -214,9 +221,11 @@ test("reader batches ten taps and retries the same failed sequence", async ({
   const countButton = counter.getByRole("button", { name: /Count one/ });
   await expect(countButton).toBeEnabled();
 
-  for (let tap = 0; tap < 10; tap += 1) {
-    await countButton.click();
-  }
+  await countButton.evaluate((button) => {
+    for (let tap = 0; tap < 10; tap += 1) {
+      (button as HTMLButtonElement).click();
+    }
+  });
 
   await expect(counter.locator(".count-number")).toHaveText("10");
   await expect.poll(() => batches.length).toBe(1);
@@ -231,6 +240,25 @@ test("reader batches ten taps and retries the same failed sequence", async ({
 
   await expect.poll(() => batches.length).toBe(2);
   expect(batches[1]).toEqual(batches[0]);
+  await expect(counter.getByText("All recitations synced")).toBeVisible();
+
+  await countButton.evaluate((button) => {
+    for (let tap = 0; tap < 10; tap += 1) {
+      (button as HTMLButtonElement).click();
+    }
+  });
+  await expect.poll(() => batches.length).toBe(3);
+
+  await countButton.evaluate((button) => {
+    for (let tap = 0; tap < 3; tap += 1) {
+      (button as HTMLButtonElement).click();
+    }
+  });
+  await page.waitForTimeout(2_200);
+  releaseSlowBatch();
+
+  await expect.poll(() => batches.length).toBe(4);
+  expect(batches[3]).toMatchObject({ sequence: 3, amount: 3 });
   await expect(counter.getByText("All recitations synced")).toBeVisible();
 });
 

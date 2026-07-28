@@ -234,6 +234,11 @@ export function ReaderCounter({
         queueMicrotask(() => void flush(true));
       } else if (!failed && pendingRef.current >= FLUSH_AFTER_TAPS) {
         queueMicrotask(() => void flush());
+      } else if (!failed && pendingRef.current > 0 && !flushTimerRef.current) {
+        flushTimerRef.current = setTimeout(() => {
+          flushTimerRef.current = undefined;
+          void flush();
+        }, 2_000);
       }
     }
   }, [createSession, dict.syncError, duroodId, persist, sendRecitation]);
