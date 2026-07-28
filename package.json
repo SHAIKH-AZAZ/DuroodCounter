@@ -5,7 +5,7 @@
   "description": "A multilingual global Durood counting network.",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=26 <27"
+    "node": ">=24 <25"
   },
   "packageManager": "pnpm@10.15.1",
   "scripts": {
