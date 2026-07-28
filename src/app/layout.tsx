@@ -29,11 +29,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f4ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1026" },
-  ],
+  colorScheme: "light",
+  themeColor: "#0f2f2d",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -41,7 +38,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const direction = locale === "ar" || locale === "ur" ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={direction} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={direction}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body>
         <AppProviders>
           {children}

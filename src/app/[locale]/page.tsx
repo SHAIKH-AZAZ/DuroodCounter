@@ -58,7 +58,7 @@ export default async function HomePage({
             <p className="lede">{dict.heroBody}</p>
             <div className="hero-actions">
               <Link className="button button-primary" href={`/${locale}/durood/durood-ibrahim`}>
-                {dict.beginReciting}
+                <span>{dict.beginReciting}</span>
                 <ArrowRight aria-hidden="true" size={16} />
               </Link>
               <Link className="text-link" href={`/${locale}/durood`}>
@@ -79,7 +79,6 @@ export default async function HomePage({
                 <small>{dict.counterHint}</small>
               </Link>
             </MisbahaHalo>
-            <p aria-hidden="true">33</p>
           </div>
         </div>
         <div className="shell">
@@ -87,7 +86,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="section">
+      <section className="section practice-section">
         <div className="shell quiet-grid">
           <div className="quiet-intro">
             <p className="eyebrow">{dict.quietEyebrow}</p>
@@ -110,11 +109,11 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="section-tight">
+      <section className="section-tight goal-section">
         <GlobalGoal dict={dict} locale={locale} />
       </section>
 
-      <section className="section">
+      <section className="section language-area">
         <div className="shell language-section">
           <div className="language-symbol" aria-hidden="true">
             <Languages size={44} strokeWidth={1.35} />

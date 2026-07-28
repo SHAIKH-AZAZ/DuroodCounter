@@ -37,7 +37,7 @@ export function GlobalGoal({
   const progress = goalProgress(snapshot);
   const percent =
     progress.percent === undefined
-      ? undefined
+      ? "0%"
       : `${Math.round(progress.percent)}%`;
 
   return (
@@ -49,15 +49,16 @@ export function GlobalGoal({
       </div>
       <div className="goal-meter" aria-label={dict.goalProgress}>
         <div className="goal-value utility">
-          <span>{percent ?? "—"}</span>
+          <span>{percent}</span>
           <small>{dict.goalProgress}</small>
         </div>
         <div className="meter-track">
-          <span style={{ width: percent ?? "0%" }} />
+          <span style={{ width: percent }} />
         </div>
         <p className="utility">
-          {format(progress.current, locale)} /{" "}
-          {format(progress.target, locale)}
+          {goal
+            ? `${format(progress.current, locale)} / ${format(progress.target, locale)}`
+            : "0 / —"}
         </p>
       </div>
     </div>

@@ -1,5 +1,8 @@
+"use client";
+
 import { Menu } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import type { Dictionary, Locale } from "@/i18n";
 
@@ -37,13 +40,27 @@ function Navigation({
   dict: Dictionary;
   mobile?: boolean;
 }) {
+  const pathname = usePathname();
+
   return (
     <nav aria-label={mobile ? "Mobile navigation" : "Primary navigation"}>
-      {navItems.map(([label, path]) => (
-        <Link href={`/${locale}${path}`} key={path}>
-          {dict[label]}
-        </Link>
-      ))}
+      {navItems.map(([label, path]) => {
+        const href = `/${locale}${path}`;
+        const current =
+          path === ""
+            ? pathname === href
+            : pathname === href || pathname.startsWith(`${href}/`);
+
+        return (
+          <Link
+            aria-current={current ? "page" : undefined}
+            href={href}
+            key={path}
+          >
+            {dict[label]}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
