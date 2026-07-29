@@ -8,6 +8,7 @@ import type { Dictionary, Locale } from "@/i18n";
 
 import { LanguageSwitcher } from "./language-switcher";
 import { SessionAction } from "./session-action";
+import { SurfaceToggle } from "./surface-toggle";
 
 const navItems = [
   ["navHome", ""],
@@ -80,6 +81,7 @@ export function SiteHeader({
           <Navigation dict={dict} locale={locale} />
         </div>
         <div className="header-actions">
+          <SurfaceToggle dict={dict} />
           <LanguageSwitcher dict={dict} locale={locale} />
           <SessionAction dict={dict} locale={locale} />
           <details className="mobile-menu">

@@ -13,6 +13,9 @@ import {
 } from "./counter-session";
 import { MisbahaHalo } from "./misbaha-halo";
 
+/** Recitations in one sitting before the progress ring completes a full turn. */
+const SITTING_TARGET = 100;
+
 type SessionResponse = {
   counterSessionId: string;
   nextSequence: number;
@@ -288,7 +291,24 @@ export function ReaderCounter({
       <div className="counter-copy">
         <p className="eyebrow">{dict.counterHint}</p>
         <h2 id="counter-title">{dict.counterLabel}</h2>
-        <p className="count-number utility">{new Intl.NumberFormat(locale).format(sitting)}</p>
+      </div>
+
+      <MisbahaHalo compact progress={(sitting % SITTING_TARGET) / SITTING_TARGET}>
+        <button className="count-button" type="button" onClick={countOne}>
+          <span aria-hidden="true">
+            {new Intl.NumberFormat(locale).format(sitting)}
+          </span>
+          <strong>{dict.tapToCount}</strong>
+          <small>{dict.counterHint}</small>
+        </button>
+      </MisbahaHalo>
+
+      <p className="utility sitting-progress">
+        {new Intl.NumberFormat(locale).format(sitting)} /{" "}
+        {new Intl.NumberFormat(locale).format(SITTING_TARGET)}
+      </p>
+
+      <div className="counter-tally">
         <div className="sync-status" aria-live="polite">
           {syncError ? (
             <>
@@ -311,14 +331,6 @@ export function ReaderCounter({
         </div>
         {pending > 0 && <p className="leave-hint">{dict.leaveHint}</p>}
       </div>
-
-      <MisbahaHalo compact>
-        <button className="count-button" type="button" onClick={countOne}>
-          <span aria-hidden="true">+1</span>
-          <strong>{dict.tapToCount}</strong>
-          <small>{dict.counterHint}</small>
-        </button>
-      </MisbahaHalo>
 
       {syncError && (
         <button className="button button-quiet retry-button" type="button" onClick={() => void flush()}>

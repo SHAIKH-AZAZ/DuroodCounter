@@ -32,6 +32,8 @@ export function parseCookies(request: Request) {
   return cookies;
 }
 
+const isSecure = process.env.NODE_ENV !== "development";
+
 function cookie(
   name: string,
   value: string,
@@ -40,7 +42,7 @@ function cookie(
 ) {
   return `${name}=${encodeURIComponent(
     value,
-  )}; Path=/; Max-Age=${maxAge}; Secure; SameSite=Lax${
+  )}; Path=/; Max-Age=${maxAge}${isSecure ? "; Secure" : ""}; SameSite=Lax${
     httpOnly ? "; HttpOnly" : ""
   }`;
 }
